@@ -1,12 +1,13 @@
 import os
 import time
+from functools import lru_cache
 import json
 from pathlib import Path
 
 import pandas as pd
 from dotenv import load_dotenv
-from google import genai
-from src.retrieval import retrieve_passages
+
+
 
 # Load environment variables from .env
 load_dotenv()
@@ -65,16 +66,22 @@ def build_prompt(query, passages):
     return prompt
 
 
-# Initialize Gemini Client
-API_KEY = os.getenv("GEMINI_API_KEY")
-if not API_KEY:
-    raise ValueError("GEMINI_API_KEY not found! Add it to your .env file.")
+@lru_cache(maxsize=1)
+def get_client():
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("Set GEMINI_API_KEY before generation")
+    from google import genai
+    return genai.Client(api_key=key)
 
-client = genai.Client(api_key=API_KEY)
-MODEL_NAME = "gemini-3.5-flash-lite"
+
+MODEL_NAME = os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 
 
 def generate_answer(query, passages, max_retries=5):
+    if not passages:
+        return "لا توجد معلومة كافية"
+    client = get_client()
     prompt = build_prompt(query, passages)
 
     for attempt in range(max_retries):
@@ -83,10 +90,12 @@ def generate_answer(query, passages, max_retries=5):
                 model=MODEL_NAME,
                 contents=prompt,
             )
-            return response.text.strip()
+            return (response.text or "").strip() or "لا توجد معلومة كافية"
 
         except Exception as e:
             if "503" in str(e) or "UNAVAILABLE" in str(e):
+                if attempt + 1 == max_retries:
+                    raise
                 wait_time = 5 * (attempt + 1)
                 print(f"Gemini is busy. Retrying in {wait_time} seconds...")
                 time.sleep(wait_time)
@@ -97,6 +106,7 @@ def generate_answer(query, passages, max_retries=5):
 
 
 def rag_answer(query, top_k=5):
+    from src.retrieval import retrieve_passages
     # Step 1: Retrieve relevant passages
     passages = retrieve_passages(query, top_k=top_k)
 
@@ -125,8 +135,3 @@ if __name__ == "__main__":
     print("\nRetrieved Sources:")
     for i, p in enumerate(passages, 1):
         print(f"{i}. [{p['score']}] {p['title']} ({p['passage_id']})")
-
-    # Optional: load the same 20-question evaluation sample
-    test_df = load_test_df()
-    evaluation_sample = test_df.sample(n=20, random_state=42).reset_index(drop=True)
-    print(f"\nEvaluation sample ready: {len(evaluation_sample)} questions")

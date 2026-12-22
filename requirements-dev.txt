@@ -1,0 +1,4 @@
+-r requirements.txt
+rouge-score
+bert-score
+pytest
