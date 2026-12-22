@@ -8,7 +8,7 @@ from streamlit.testing.v1 import AppTest
 
 class AppTests(unittest.TestCase):
     def setUp(self):
-        self.app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=15).run()
+        self.app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "src" / "app.py"), default_timeout=15).run()
         self.assertFalse(self.app.exception)
 
     def test_sample(self):
@@ -25,8 +25,8 @@ class AppTests(unittest.TestCase):
         a.button[0].click().run()
         self.assertTrue(a.warning)
         hit = dict(title="مصر", text="القاهرة", score=0.8, passage_id="p1")
-        fake = SimpleNamespace(retrieve_passages=lambda q, top_k: [hit])
-        with patch("src.app.resources"), patch.dict("sys.modules", {"src.retrieval": fake}):
+        fake = SimpleNamespace(_load_resources=lambda: (), retrieve_passages=lambda q, top_k: [hit])
+        with patch.dict("sys.modules", {"src.retrieval": fake, "torch": SimpleNamespace(set_num_threads=lambda n: None)}):
             a.text_input[0].input("العاصمة")
             a.button[0].click().run()
             self.assertFalse(a.exception)

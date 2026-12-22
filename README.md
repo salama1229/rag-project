@@ -34,7 +34,7 @@ From a Python 3.12 virtual environment in the repository root run
 
 ```bash
 python -m pip install -r requirements.txt
-python -m streamlit run app.py
+python -m streamlit run src/app.py
 ```
 
 Recorded examples require no API key. Live search downloads [multilingual E5](https://huggingface.co/intfloat/multilingual-e5-small) on first use. Set GEMINI_API_KEY and GEMINI_MODEL in a local .env for optional generation. When selected, the question and retrieved passages go to Gemini. Check the evidence before using an answer.
