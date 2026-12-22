@@ -23,10 +23,10 @@ In a separate recorded sample of 20 questions, 18 retrieved the reference at K=5
 
 | Tab | What to try |
 |---|---|
-| البحث | Switch between recorded examples and live search, choose 1–10 passages and download JSON |
-| النتائج | Compare retrieval depth, inspect dialect groups and download both CSV files |
-| طريقة العمل | Follow Arabic normalization, E5 encoding and FAISS ranking |
-| الحدود | Review coverage, model and privacy limitations |
+| Search | Switch between recorded examples and live search, choose 1–10 passages and download JSON |
+| Results | Compare retrieval depth, inspect dialect groups and download both CSV files |
+| How it works | Follow Arabic normalization, E5 encoding and FAISS ranking |
+| Limits | Review coverage, model and privacy limitations |
 
 ## Run locally
 

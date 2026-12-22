@@ -13,7 +13,7 @@ class AppTests(unittest.TestCase):
 
     def test_sample(self):
         a = self.app
-        self.assertEqual(len(a.tabs), 4)
+        self.assertEqual([t.label for t in a.tabs], ["Search", "Results", "How it works", "Limits"])
         self.assertEqual(a.metric[0].value, "71.48%")
         self.assertIn("المتحف الحربي", a.text[0].value)
         a.selectbox[0].select(0).run()
@@ -21,7 +21,7 @@ class AppTests(unittest.TestCase):
 
     def test_live(self):
         a = self.app
-        a.radio[0].set_value("بحث مباشر").run()
+        a.radio[0].set_value("Live search").run()
         a.button[0].click().run()
         self.assertTrue(a.warning)
         hit = dict(title="مصر", text="القاهرة", score=0.8, passage_id="p1")
